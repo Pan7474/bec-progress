@@ -104,32 +104,6 @@
       var overallRate = totalNotes > 0 ? (totalMastered / totalNotes * 100).toFixed(1) : 0;
 
       var html = '';
-      // 总览
-      html += '<div class="section"><div class="section-title">📈 总览</div><div class="stats-row">';
-      html += '<div><div class="stat-num" style="color:var(--primary)">' + totalNotes + '</div><div class="stat-label">总笔记数</div></div>';
-      html += '<div><div class="stat-num" style="color:var(--success)">' + overallRate + '%</div><div class="stat-label">总体掌握率</div></div>';
-      html += '<div><div class="stat-num" style="color:var(--warning)">' + totalMastered + '</div><div class="stat-label">已掌握</div></div>';
-      html += '</div></div>';
-
-      // 各库进度
-      html += '<div class="section"><div class="section-title">📊 各库进度</div><div class="progress-grid">';
-      allLibs.forEach(function(lib) {
-        var total = lib.notes.length, mastered = 0, familiar = 0, newCount = 0;
-        lib.notes.forEach(function(n) {
-          var m = n.mastery || '';
-          if (m === '掌握' || m === '脱口而出') mastered++;
-          else if (m === '熟悉' || m === '流利') familiar++;
-          else newCount++;
-        });
-        var rate = total > 0 ? (mastered / total * 100).toFixed(0) : 0;
-        html += '<div class="progress-card"><div class="progress-label">' + lib.icon + ' ' + lib.name + '</div>';
-        html += '<div class="progress-value">' + total + '</div>';
-        html += '<div class="progress-rate">掌握度 ' + rate + '%</div>';
-        html += '<div class="progress-bar"><div class="progress-fill" style="width:' + rate + '%"></div></div>';
-        html += '<div class="mastery-detail">生疏:' + newCount + ' 熟悉:' + familiar + ' 掌握:' + mastered + '</div></div>';
-      });
-      html += '</div></div>';
-
       // 词汇库详情
       html += '<div class="section"><div class="section-title">📚 词汇库详情 (' + vocab.length + ' 条)</div>';
       html += '<div class="tab-bar">';
