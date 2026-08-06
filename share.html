@@ -148,43 +148,90 @@
       });
       html += '</tbody></table></div>';
 
-      // 其他库笔记
-      var otherLibs = [
-        { name: '🗣️ 口语库', notes: speaking, tf: 'expression', sf: 'scene' },
-        { name: '✍️ 写作库', notes: writing, tf: 'topic', sf: 'type' },
-        { name: '🎧 听力库', notes: listening, tf: 'title', sf: 'part' },
-        { name: '📖 阅读库', notes: reading, tf: 'title', sf: 'type' }
-      ];
-      otherLibs.forEach(function(lib) {
-        if (lib.notes.length === 0) return;
-        html += '<div class="section"><div class="section-title">' + lib.name + ' (' + lib.notes.length + ' 条)</div>';
-        lib.notes.forEach(function(n) {
-          var title = n[lib.tf] || n.name || n.title || '未命名';
-          var sub = n[lib.sf] || '';
+      // 各库笔记详情
+      renderLibNotes('🗣️ 口语库', speaking, function(n) {
+        var h = '';
+        if (n.scenario) h += fld('场景', esc(n.scenario));
+        h += tagsFld('词汇', n.vocabulary);
+        h += arrFld('金句', n.goldenSentences);
+        h += frameworkFld(n.framework);
+        if (n.cases && n.cases.length > 0) {
+          h += '<div class="note-field"><span class="note-field-label">案例：</span>';
+          h += n.cases.map(function(c) { return esc(c.polished || c.original || ''); }).join('<br>') + '</div>';
+        }
+        return h;
+      });
+
+      renderLibNotes('✍️ 写作库', writing, function(n) {
+        var h = '';
+        if (n.prompt) h += fld('题目', esc(n.prompt));
+        if (n.register) h += fld('语域', esc(n.register));
+        h += tagsFld('词汇', n.vocabulary);
+        h += tagsFld('关键短语', n.keyPhrases);
+        h += frameworkFld(n.framework);
+        h += arrFld('易错点', n.pitfalls);
+        if (n.modelAnswers && n.modelAnswers.length > 0)
+          h += '<div class="note-field"><span class="note-field-label">范文：</span>' + esc(n.modelAnswers.join('\n')) + '</div>';
+        return h;
+      });
+
+      renderLibNotes('🎧 听力库', listening, function(n) {
+        var h = '';
+        if (n.prompt) h += fld('题型', esc(n.prompt));
+        if (n.register) h += fld('要点', esc(n.register));
+        h += tagsFld('词汇', n.vocabulary);
+        h += tagsFld('关键短语', n.keyPhrases);
+        h += frameworkFld(n.framework);
+        h += arrFld('易错点', n.pitfalls);
+        if (n.transcript) h += fld('原文', esc(n.transcript));
+        return h;
+      });
+
+      renderLibNotes('📖 阅读库', reading, function(n) {
+        var h = '';
+        if (n.source) h += fld('来源', esc(n.source));
+        if (n.type) h += fld('题型', esc(n.type));
+        h += tagsFld('词汇', n.vocabulary);
+        if (n.synonyms && n.synonyms.length > 0) {
+          h += '<div class="note-field"><span class="note-field-label">同义替换：</span>';
+          h += n.synonyms.map(function(s) { return esc(s.original) + ' → ' + esc(s.replacement); }).join('；') + '</div>';
+        }
+        if (n.examPoint) h += fld('考点', esc(n.examPoint));
+        if (n.errorAnalysis) h += fld('错因', esc(n.errorAnalysis));
+        if (n.notes) h += fld('笔记', esc(n.notes));
+        return h;
+      });
+
+      function renderLibNotes(name, notes, renderFn) {
+        if (!notes || notes.length === 0) return;
+        html += '<div class="section"><div class="section-title">' + name + ' (' + notes.length + ' 条)</div>';
+        notes.forEach(function(n) {
+          var title = n.name || n.scenario || n.prompt || '未命名';
+          var sub = [n.scene, n.part].filter(Boolean).join(' · ');
           var m = n.mastery || '-';
           var bc2 = (m === '掌握' || m === '脱口而出') ? 'badge-mastered' : (m === '熟悉' || m === '流利') ? 'badge-familiar' : 'badge-new';
           html += '<div class="note-card"><div class="note-title">' + esc(title);
           if (sub) html += ' <span style="font-weight:400;color:var(--neutral);font-size:11px">(' + esc(sub) + ')</span>';
           html += ' <span class="badge ' + bc2 + '" style="float:right">' + m + '</span></div>';
-          if (n.vocabulary && n.vocabulary.length > 0) {
-            html += '<div class="note-field"><span class="note-field-label">词汇：</span>';
-            html += n.vocabulary.map(function(w) { return '<span class="badge badge-src">' + esc(w) + '</span>'; }).join(' ') + '</div>';
-          }
-          if (n.keyPhrases && n.keyPhrases.length > 0) {
-            html += '<div class="note-field"><span class="note-field-label">关键短语：</span>';
-            html += n.keyPhrases.map(function(w) { return '<span class="badge badge-src">' + esc(w) + '</span>'; }).join(' ') + '</div>';
-          }
-          if (n.meaning) html += '<div class="note-field"><span class="note-field-label">释义：</span>' + esc(n.meaning) + '</div>';
-          if (n.goldenSentences && n.goldenSentences.length > 0)
-            html += '<div class="note-field"><span class="note-field-label">金句：</span>' + esc(n.goldenSentences.join(' | ')) + '</div>';
-          if (n.trapPatterns && n.trapPatterns.length > 0)
-            html += '<div class="note-field"><span class="note-field-label">陷阱：</span>' + esc(n.trapPatterns.join(' | ')) + '</div>';
-          if (n.signalWords && n.signalWords.length > 0)
-            html += '<div class="note-field"><span class="note-field-label">信号词：</span>' + esc(n.signalWords.slice(0, 8).join(', ')) + '</div>';
+          html += renderFn(n);
           html += '</div>';
         });
         html += '</div>';
-      });
+      }
+      function fld(label, val) { return val ? '<div class="note-field"><span class="note-field-label">' + label + '：</span>' + val + '</div>' : ''; }
+      function tagsFld(label, arr) {
+        if (!arr || !arr.length) return '';
+        return '<div class="note-field"><span class="note-field-label">' + label + '：</span>' +
+          arr.map(function(w) { return '<span class="badge badge-src">' + esc(w) + '</span>'; }).join(' ') + '</div>';
+      }
+      function arrFld(label, arr) { return arr && arr.length ? fld(label, esc(arr.join('；'))) : ''; }
+      function frameworkFld(fw) {
+        if (!fw) return '';
+        var h = '';
+        if (fw.steps && fw.steps.length > 0) h += fld('步骤', esc(fw.steps.join(' → ')));
+        if (fw.template) h += fld('模板', esc(fw.template));
+        return h;
+      }
       document.getElementById('app').innerHTML = html;
     }
     function pad(n) { return n < 10 ? '0' + n : n; }
