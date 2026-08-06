@@ -3,60 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BEC 学习进度</title>
+  <title>BEC 学习笔记</title>
   <script src="cloud-config.js"></script>
   <script src="cloud-sync.js"></script>
   <style>
     :root { --primary: #3b82f6; --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --neutral: #6b7280; --border: #e5e7eb; --bg-light: #f9fafb; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #1f2937; }
-    .header { background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; padding: 32px 24px 24px; text-align: center; }
-    .header h1 { font-size: 22px; font-weight: 700; }
-    .header .subtitle { font-size: 13px; opacity: 0.85; margin-top: 6px; }
-    .header .sync-time { font-size: 11px; opacity: 0.7; margin-top: 10px; }
-    .container { max-width: 900px; margin: 0 auto; padding: 20px 16px; }
-    .section { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
-    .section-title { font-size: 15px; font-weight: 700; color: #1e40af; margin-bottom: 14px; }
-    .progress-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .progress-card { background: var(--bg-light); border-radius: 8px; padding: 14px; text-align: center; }
-    .progress-label { font-size: 13px; font-weight: 600; color: #374151; }
-    .progress-value { font-size: 26px; font-weight: 700; color: var(--primary); margin: 4px 0; }
-    .progress-rate { font-size: 12px; color: var(--neutral); }
-    .progress-bar { height: 6px; background: #e5e7eb; border-radius: 3px; margin-top: 8px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--success); border-radius: 3px; }
-    .mastery-detail { font-size: 11px; color: var(--neutral); margin-top: 6px; }
-    .stats-row { display: flex; justify-content: space-around; text-align: center; }
-    .stat-num { font-size: 28px; font-weight: 700; }
-    .stat-label { font-size: 12px; color: var(--neutral); margin-top: 2px; }
-    .vocab-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .vocab-table th { background: #f1f5f9; padding: 8px 10px; text-align: left; font-size: 11px; color: var(--neutral); border-bottom: 1px solid var(--border); }
-    .vocab-table td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; }
-    .vocab-table tr:hover { background: #f8fafc; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #1f2937; font-size: 12px; }
+    .header { background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; padding: 24px 20px 18px; text-align: center; }
+    .header h1 { font-size: 20px; font-weight: 700; }
+    .header .sync-time { font-size: 11px; opacity: 0.7; margin-top: 8px; }
+    .container { max-width: 100%; padding: 16px 12px; }
+    .section { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+    .section-title { font-size: 14px; font-weight: 700; color: #1e40af; margin-bottom: 12px; }
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th { background: #f1f5f9; padding: 8px 6px; text-align: left; font-size: 10px; color: var(--neutral); border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: top; }
+    td { padding: 6px; border-bottom: 1px solid #f1f5f9; vertical-align: top; line-height: 1.5; }
+    tr:hover { background: #fafbfc; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 8px; font-size: 10px; font-weight: 500; }
     .badge-mastered { background: #d1fae5; color: #065f46; }
     .badge-familiar { background: #fef3c7; color: #92400e; }
     .badge-new { background: #fee2e2; color: #991b1b; }
-    .badge-type { background: #e0e7ff; color: #3730a3; }
-    .badge-src { background: #f1f5f9; color: #475569; font-size: 10px; margin-right: 3px; }
-    .note-card { background: var(--bg-light); border-radius: 8px; padding: 14px; margin-bottom: 10px; }
-    .note-title { font-size: 13px; font-weight: 600; color: #1e40af; margin-bottom: 6px; }
-    .note-field { font-size: 12px; color: #374151; margin-top: 4px; line-height: 1.5; }
-    .note-field-label { color: var(--neutral); font-weight: 500; }
+    .badge-src { background: #f1f5f9; color: #475569; font-size: 10px; margin-right: 2px; display: inline-block; padding: 1px 5px; border-radius: 6px; }
+    .tag { display: inline-block; padding: 1px 6px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 10px; margin: 1px 2px; background: white; }
+    .framework-steps { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; }
+    .framework-step { background: #eff6ff; padding: 2px 6px; border-radius: 4px; font-size: 10px; color: #1e40af; }
+    .framework-arrow { color: #9ca3af; font-size: 10px; }
+    .framework-template { color: #6b7280; font-size: 10px; margin-top: 4px; font-style: italic; }
+    .fw-mapping { margin-bottom: 3px; }
+    .fw-mapping-step { color: #1e40af; font-weight: 500; font-size: 10px; }
+    .fw-mapping-arrow { color: #9ca3af; margin: 0 3px; }
+    .fw-mapping-tpl { color: #374151; font-size: 10px; }
+    .golden-item { background: #fffbeb; border: 1px solid #fde68a; border-radius: 4px; padding: 2px 6px; font-size: 10px; margin: 2px 0; color: #92400e; }
+    .pitfall-item { background: #fef2f2; border: 1px solid #fecaca; border-radius: 4px; padding: 2px 6px; font-size: 10px; margin: 2px 0; color: #991b1b; }
+    .keyphrase-item { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; padding: 2px 6px; font-size: 10px; margin: 2px 0; color: #1e40af; }
+    .synonym-pair { font-size: 10px; margin: 1px 0; color: #7c3aed; }
+    .connector-func { font-size: 9px; color: #059669; font-weight: 600; margin-right: 3px; }
+    .connector-word { display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 4px; padding: 0 4px; font-size: 10px; margin: 1px; color: #065f46; }
+    .scene-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 500; color: white; }
+    .transcript-text { font-size: 10px; color: #4b5563; max-height: 60px; overflow-y: auto; line-height: 1.6; white-space: pre-wrap; }
     .loading { text-align: center; padding: 60px 20px; color: var(--neutral); }
     .loading .spinner { display: inline-block; width: 32px; height: 32px; border: 3px solid #e5e7eb; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .error { text-align: center; padding: 40px; color: var(--danger); }
-    .tab-bar { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tab-btn { padding: 6px 14px; border: 1px solid var(--border); background: white; border-radius: 6px; font-size: 12px; cursor: pointer; color: #475569; }
-    .tab-btn.active { background: #dbeafe; border-color: var(--primary); color: #1e40af; font-weight: 600; }
     .footer { text-align: center; padding: 16px; font-size: 11px; color: var(--neutral); }
     .refresh-btn { position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: white; border: none; border-radius: 50%; width: 44px; height: 44px; font-size: 18px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .tab-bar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn { padding: 5px 12px; border: 1px solid var(--border); background: white; border-radius: 6px; font-size: 11px; cursor: pointer; color: #475569; }
+    .tab-btn.active { background: #dbeafe; border-color: var(--primary); color: #1e40af; font-weight: 600; }
+    .exam-point { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 4px; padding: 2px 6px; font-size: 10px; color: #9a3412; }
+    .error-analysis { background: #fef2f2; border: 1px solid #fecaca; border-radius: 4px; padding: 2px 6px; font-size: 10px; color: #991b1b; }
+    .notes-text { color: #4b5563; font-size: 10px; }
+    .polished-text { color: #059669; font-size: 10px; font-style: italic; }
+    .model-text { color: #4b5563; font-size: 10px; }
+    .count-footer { font-size: 11px; color: var(--neutral); margin-top: 8px; text-align: right; }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>📚 BEC 中级学习进度</h1>
-    <div class="subtitle">学习数据实时同步，随时查看</div>
+    <h1>📚 BEC 中级学习笔记</h1>
     <div class="sync-time" id="sync-time">加载中...</div>
   </div>
   <div class="container" id="app">
@@ -80,140 +86,209 @@
       var listening = data.listening || [];
       var reading = data.reading || [];
       var syncTime = data._syncedAt || '未知';
-      try {
-        var d = new Date(syncTime);
-        syncTime = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-      } catch(e) {}
+      try { var d = new Date(syncTime); syncTime = d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()); } catch(e) {}
       document.getElementById('sync-time').textContent = '最后同步：' + syncTime;
 
-      var allLibs = [
-        { key: 'vocabulary', name: '词汇', icon: '📚', notes: vocab },
-        { key: 'speaking', name: '口语', icon: '🗣️', notes: speaking },
-        { key: 'writing', name: '写作', icon: '✍️', notes: writing },
-        { key: 'listening', name: '听力', icon: '🎧', notes: listening },
-        { key: 'reading', name: '阅读', icon: '📖', notes: reading }
-      ];
-      var totalNotes = 0, totalMastered = 0;
-      allLibs.forEach(function(lib) { totalNotes += lib.notes.length; });
-      vocab.forEach(function(v) { if (v.mastery === '掌握') totalMastered++; });
-      allLibs.forEach(function(lib) {
-        if (lib.key !== 'vocabulary') {
-          lib.notes.forEach(function(n) { if (n.mastery === '脱口而出' || n.mastery === '掌握') totalMastered++; });
-        }
-      });
-      var overallRate = totalNotes > 0 ? (totalMastered / totalNotes * 100).toFixed(1) : 0;
-
       var html = '';
-      // 词汇库详情
-      html += '<div class="section"><div class="section-title">📚 词汇库详情 (' + vocab.length + ' 条)</div>';
+
+      // ===== 词汇库 =====
+      html += '<div class="section"><div class="section-title">📚 词汇库 (' + vocab.length + ' 条)</div>';
       html += '<div class="tab-bar">';
-      html += '<button class="tab-btn active" onclick="filterVocab(\'all\',this)">全部</button>';
-      html += '<button class="tab-btn" onclick="filterVocab(\'掌握\',this)">掌握</button>';
-      html += '<button class="tab-btn" onclick="filterVocab(\'熟悉\',this)">熟悉</button>';
-      html += '<button class="tab-btn" onclick="filterVocab(\'生疏\',this)">生疏</button>';
+      html += '<button class="tab-btn active" onclick="filterTbl(\'vocab-tbl\',\'all\',this)">全部</button>';
+      html += '<button class="tab-btn" onclick="filterTbl(\'vocab-tbl\',\'掌握\',this)">掌握</button>';
+      html += '<button class="tab-btn" onclick="filterTbl(\'vocab-tbl\',\'熟悉\',this)">熟悉</button>';
+      html += '<button class="tab-btn" onclick="filterTbl(\'vocab-tbl\',\'生疏\',this)">生疏</button>';
       html += '</div>';
-      html += '<table class="vocab-table"><thead><tr><th>单词</th><th>词性</th><th>释义</th><th>掌握度</th><th>类型</th></tr></thead><tbody>';
+      html += '<div class="table-wrapper"><table id="vocab-tbl"><thead><tr>';
+      html += '<th>分类</th><th>名称</th><th>音标</th><th>词性</th><th>中文释义</th><th>BEC核心度</th><th>掌握度</th><th>同义词 / 短语搭配</th>';
+      html += '</tr></thead><tbody>';
       vocab.forEach(function(v) {
         var m = v.mastery || '生疏';
         var bc = m === '掌握' ? 'badge-mastered' : (m === '熟悉' ? 'badge-familiar' : 'badge-new');
-        html += '<tr data-mastery="' + m + '"><td><b>' + esc(v.name) + '</b></td><td>' + esc(v.pos || '-') + '</td>';
-        html += '<td>' + esc(v.meaning || '') + '</td><td><span class="badge ' + bc + '">' + m + '</span></td>';
-        html += '<td><span class="badge badge-type">' + esc(v.type || '-') + '</span></td></tr>';
+        html += '<tr data-mastery="' + m + '">';
+        html += '<td>' + esc(v.type || '单词') + '</td>';
+        html += '<td><b>' + esc(v.name) + '</b></td>';
+        html += '<td style="color:#6b7280">' + esc(v.phonetic || '') + '</td>';
+        html += '<td>' + esc(v.pos || '') + '</td>';
+        html += '<td>' + esc(v.meaning || '') + '</td>';
+        html += '<td>' + esc(v.difficulty || '🌟🌟') + '</td>';
+        html += '<td><span class="badge ' + bc + '">' + m + '</span></td>';
+        html += '<td>';
+        if (v.synonyms) html += '<div style="font-size:10px"><span style="color:#6b7280">同义：</span>' + esc(v.synonyms) + '</div>';
+        if (v.collocations) html += '<div style="font-size:10px"><span style="color:#6b7280">搭配：</span>' + esc(v.collocations) + '</div>';
+        html += '</td></tr>';
       });
       html += '</tbody></table></div>';
+      html += '<div class="count-footer">共 ' + vocab.length + ' 条</div></div>';
 
-      // 各库笔记详情
-      renderLibNotes('🗣️ 口语库', speaking, function(n) {
-        var h = '';
-        if (n.scenario) h += fld('场景', esc(n.scenario));
-        h += tagsFld('词汇', n.vocabulary);
-        h += arrFld('金句', n.goldenSentences);
-        h += frameworkFld(n.framework);
-        if (n.cases && n.cases.length > 0) {
-          h += '<div class="note-field"><span class="note-field-label">案例：</span>';
-          h += n.cases.map(function(c) { return esc(c.polished || c.original || ''); }).join('<br>') + '</div>';
-        }
-        return h;
+      // ===== 口语库 =====
+      html += '<div class="section"><div class="section-title">🗣️ 口语库 (' + speaking.length + ' 条)</div>';
+      html += '<div class="table-wrapper"><table><thead><tr>';
+      html += '<th>场景</th><th>Part</th><th>场景描述</th><th>🗺️ 回答框架</th><th>💬 百搭金句</th><th>🔗 连接词</th><th>核心词汇</th><th>我的回答</th><th>老师润色</th><th>教材参考</th><th>掌握度</th>';
+      html += '</tr></thead><tbody>';
+      speaking.forEach(function(n) {
+        var m = n.mastery || '结巴';
+        var bc = m === '脱口而出' ? 'badge-mastered' : (m === '流利' ? 'badge-familiar' : 'badge-new');
+        var cases = n.cases || []; var c0 = cases[0] || {};
+        html += '<tr>';
+        html += '<td>' + sceneBadge(n.scene, speakSceneColor(n.scene)) + '</td>';
+        html += '<td>' + esc(n.part || '') + '</td>';
+        html += '<td>' + esc(n.scenario || '') + '</td>';
+        html += '<td>' + renderFramework(n.framework) + '</td>';
+        html += '<td>' + renderArr(n.goldenSentences, 'golden-item') + '</td>';
+        html += '<td>' + renderConnectors(n.connectors) + '</td>';
+        html += '<td>' + renderTags(n.vocabulary) + '</td>';
+        html += '<td style="font-size:10px">' + esc(c0.myAnswer || '') + '</td>';
+        html += '<td class="polished-text">' + esc(c0.polished || '') + '</td>';
+        html += '<td style="font-size:10px">' + esc(c0.reference || '') + '</td>';
+        html += '<td><span class="badge ' + bc + '">' + m + '</span></td>';
+        html += '</tr>';
       });
+      html += '</tbody></table></div>';
+      html += '<div class="count-footer">共 ' + speaking.length + ' 条</div></div>';
 
-      renderLibNotes('✍️ 写作库', writing, function(n) {
-        var h = '';
-        if (n.prompt) h += fld('题目', esc(n.prompt));
-        if (n.register) h += fld('语域', esc(n.register));
-        h += tagsFld('词汇', n.vocabulary);
-        h += tagsFld('关键短语', n.keyPhrases);
-        h += frameworkFld(n.framework);
-        h += arrFld('易错点', n.pitfalls);
-        if (n.modelAnswers && n.modelAnswers.length > 0)
-          h += '<div class="note-field"><span class="note-field-label">范文：</span>' + esc(n.modelAnswers.join('\n')) + '</div>';
-        return h;
+      // ===== 写作库 =====
+      html += '<div class="section"><div class="section-title">✍️ 写作库 (' + writing.length + ' 条)</div>';
+      html += '<div class="table-wrapper"><table><thead><tr>';
+      html += '<th>场景</th><th>Part</th><th>语气</th><th>题目/话题</th><th>📐 写作框架</th><th>💬 关键句型</th><th>⚠️ 易错点</th><th>核心词汇</th><th>老师润色</th><th>范文/案例</th><th>掌握度</th>';
+      html += '</tr></thead><tbody>';
+      writing.forEach(function(n) {
+        var m = n.mastery || '生疏';
+        var bc = m === '掌握' ? 'badge-mastered' : (m === '熟悉' ? 'badge-familiar' : 'badge-new');
+        var models = n.modelAnswers || [];
+        html += '<tr>';
+        html += '<td>' + sceneBadge(n.scene, '#6b7280') + '</td>';
+        html += '<td>' + esc(n.part || '') + '</td>';
+        html += '<td>' + esc(n.register || '') + '</td>';
+        html += '<td>' + esc(n.prompt || '') + '</td>';
+        html += '<td>' + renderFramework(n.framework) + '</td>';
+        html += '<td>' + renderArr(n.keyPhrases, 'keyphrase-item') + '</td>';
+        html += '<td>' + renderArr(n.pitfalls, 'pitfall-item') + '</td>';
+        html += '<td>' + renderTags(n.vocabulary) + '</td>';
+        html += '<td class="polished-text">' + esc(n.polished || '') + '</td>';
+        html += '<td class="model-text">' + esc(models.length > 0 && models[0].full ? models[0].full.substring(0, 120) : '') + '</td>';
+        html += '<td><span class="badge ' + bc + '">' + m + '</span></td>';
+        html += '</tr>';
       });
+      html += '</tbody></table></div>';
+      html += '<div class="count-footer">共 ' + writing.length + ' 条</div></div>';
 
-      renderLibNotes('🎧 听力库', listening, function(n) {
-        var h = '';
-        if (n.prompt) h += fld('题型', esc(n.prompt));
-        if (n.register) h += fld('要点', esc(n.register));
-        h += tagsFld('词汇', n.vocabulary);
-        h += tagsFld('关键短语', n.keyPhrases);
-        h += frameworkFld(n.framework);
-        h += arrFld('易错点', n.pitfalls);
-        if (n.transcript) h += fld('原文', esc(n.transcript));
-        return h;
+      // ===== 听力库 =====
+      html += '<div class="section"><div class="section-title">🎧 听力库 (' + listening.length + ' 条)</div>';
+      html += '<div class="table-wrapper"><table><thead><tr>';
+      html += '<th>场景</th><th>Part</th><th>题型</th><th>核心词汇</th><th>听辨难点</th><th>🔑信号词</th><th>⚠️陷阱</th><th>📄原稿</th><th>掌握度</th>';
+      html += '</tr></thead><tbody>';
+      listening.forEach(function(n) {
+        var m = n.mastery || '生疏';
+        var bc = m === '掌握' ? 'badge-mastered' : (m === '熟悉' ? 'badge-familiar' : 'badge-new');
+        html += '<tr>';
+        html += '<td>' + sceneBadge(n.scene, '#6b7280') + '</td>';
+        html += '<td>' + esc(n.part || '') + '</td>';
+        html += '<td>' + esc(n.type || '') + '</td>';
+        html += '<td>' + renderTags(n.vocabulary) + '</td>';
+        html += '<td style="font-size:10px">' + esc((n.keyPhrases || []).join(', ')) + '</td>';
+        html += '<td style="font-size:10px">' + esc((n.signalWords || []).join(', ')) + '</td>';
+        html += '<td>' + renderArr(n.trapPatterns, 'pitfall-item') + '</td>';
+        html += '<td>' + (n.transcript ? '<div class="transcript-text">' + esc(n.transcript) + '</div>' : '') + '</td>';
+        html += '<td><span class="badge ' + bc + '">' + m + '</span></td>';
+        html += '</tr>';
       });
+      html += '</tbody></table></div>';
+      html += '<div class="count-footer">共 ' + listening.length + ' 条</div></div>';
 
-      renderLibNotes('📖 阅读库', reading, function(n) {
-        var h = '';
-        if (n.source) h += fld('来源', esc(n.source));
-        if (n.type) h += fld('题型', esc(n.type));
-        h += tagsFld('词汇', n.vocabulary);
-        if (n.synonyms && n.synonyms.length > 0) {
-          h += '<div class="note-field"><span class="note-field-label">同义替换：</span>';
-          h += n.synonyms.map(function(s) { return esc(s.original) + ' → ' + esc(s.replacement); }).join('；') + '</div>';
-        }
-        if (n.examPoint) h += fld('考点', esc(n.examPoint));
-        if (n.errorAnalysis) h += fld('错因', esc(n.errorAnalysis));
-        if (n.notes) h += fld('笔记', esc(n.notes));
-        return h;
+      // ===== 阅读库 =====
+      html += '<div class="section"><div class="section-title">📖 阅读库 (' + reading.length + ' 条)</div>';
+      html += '<div class="table-wrapper"><table><thead><tr>';
+      html += '<th>场景</th><th>Part</th><th>题型</th><th>📄来源</th><th>🔑核心词汇</th><th>↔ 同义替换</th><th>🔗逻辑词</th><th>⭐考点</th><th>💡错因分析</th><th>备注</th><th>掌握度</th>';
+      html += '</tr></thead><tbody>';
+      reading.forEach(function(n) {
+        var m = n.mastery || '生疏';
+        var bc = m === '掌握' ? 'badge-mastered' : (m === '熟悉' ? 'badge-familiar' : 'badge-new');
+        var synonyms = n.synonyms || [];
+        var logicWords = n.logicWords || {};
+        html += '<tr>';
+        html += '<td>' + sceneBadge(n.scene, '#6b7280') + '</td>';
+        html += '<td>' + esc(n.part || '') + '</td>';
+        html += '<td>' + esc(n.type || '') + '</td>';
+        html += '<td style="font-size:10px">' + esc(n.source || '') + '</td>';
+        html += '<td>' + renderTags(n.vocabulary) + '</td>';
+        html += '<td>' + synonyms.map(function(s) { return '<div class="synonym-pair">' + esc(s.original) + ' ↔ ' + esc(s.replacement) + '</div>'; }).join('') + '</td>';
+        html += '<td>' + renderLogicWords(logicWords) + '</td>';
+        html += '<td><div class="exam-point">' + esc(n.examPoint || '') + '</div></td>';
+        html += '<td><div class="error-analysis">' + esc(n.errorAnalysis || '') + '</div></td>';
+        html += '<td class="notes-text">' + esc(n.notes || '') + '</td>';
+        html += '<td><span class="badge ' + bc + '">' + m + '</span></td>';
+        html += '</tr>';
       });
+      html += '</tbody></table></div>';
+      html += '<div class="count-footer">共 ' + reading.length + ' 条</div></div>';
 
-      function renderLibNotes(name, notes, renderFn) {
-        if (!notes || notes.length === 0) return;
-        html += '<div class="section"><div class="section-title">' + name + ' (' + notes.length + ' 条)</div>';
-        notes.forEach(function(n) {
-          var title = n.name || n.scenario || n.prompt || '未命名';
-          var sub = [n.scene, n.part].filter(Boolean).join(' · ');
-          var m = n.mastery || '-';
-          var bc2 = (m === '掌握' || m === '脱口而出') ? 'badge-mastered' : (m === '熟悉' || m === '流利') ? 'badge-familiar' : 'badge-new';
-          html += '<div class="note-card"><div class="note-title">' + esc(title);
-          if (sub) html += ' <span style="font-weight:400;color:var(--neutral);font-size:11px">(' + esc(sub) + ')</span>';
-          html += ' <span class="badge ' + bc2 + '" style="float:right">' + m + '</span></div>';
-          html += renderFn(n);
-          html += '</div>';
-        });
-        html += '</div>';
-      }
-      function fld(label, val) { return val ? '<div class="note-field"><span class="note-field-label">' + label + '：</span>' + val + '</div>' : ''; }
-      function tagsFld(label, arr) {
-        if (!arr || !arr.length) return '';
-        return '<div class="note-field"><span class="note-field-label">' + label + '：</span>' +
-          arr.map(function(w) { return '<span class="badge badge-src">' + esc(w) + '</span>'; }).join(' ') + '</div>';
-      }
-      function arrFld(label, arr) { return arr && arr.length ? fld(label, esc(arr.join('；'))) : ''; }
-      function frameworkFld(fw) {
-        if (!fw) return '';
-        var h = '';
-        if (fw.steps && fw.steps.length > 0) h += fld('步骤', esc(fw.steps.join(' → ')));
-        if (fw.template) h += fld('模板', esc(fw.template));
-        return h;
-      }
       document.getElementById('app').innerHTML = html;
     }
-    function pad(n) { return n < 10 ? '0' + n : n; }
+
+    // ===== 辅助函数 =====
     function esc(s) { if (!s) return ''; var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-    function filterVocab(mastery, btn) {
-      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    function pad(n) { return n < 10 ? '0' + n : n; }
+    function sceneBadge(name, color) {
+      if (!name) return '';
+      return '<span class="scene-badge" style="background:' + color + '">' + esc(name) + '</span>';
+    }
+    function speakSceneColor(s) {
+      var m = {'General Business':'#6b7280','Marketing':'#2563eb','HR':'#7c3aed','Management':'#059669','Finance':'#d97706','Customer Service':'#dc2626','IT/Technology':'#0891b2'};
+      return m[s] || '#6b7280';
+    }
+    function renderTags(arr) {
+      if (!arr || !arr.length) return '';
+      return arr.map(function(w) { return '<span class="tag">' + esc(w) + '</span>'; }).join('');
+    }
+    function renderArr(arr, cls) {
+      if (!arr || !arr.length) return '';
+      return arr.map(function(w) { return '<div class="' + cls + '">' + esc(w) + '</div>'; }).join('');
+    }
+    function renderFramework(fw) {
+      if (!fw) return '';
+      var h = '';
+      var mapping = fw.templateMapping || [];
+      var steps = fw.steps || [];
+      if (mapping.length > 0) {
+        mapping.forEach(function(item) {
+          h += '<div class="fw-mapping"><span class="fw-mapping-step">' + esc(item.step) + '</span><span class="fw-mapping-arrow">→</span><span class="fw-mapping-tpl">' + esc(item.template) + '</span></div>';
+        });
+      } else if (steps.length > 0) {
+        h += '<div class="framework-steps">';
+        steps.forEach(function(step, idx) {
+          if (idx > 0) h += '<span class="framework-arrow">→</span>';
+          h += '<span class="framework-step">' + esc(step) + '</span>';
+        });
+        h += '</div>';
+        if (fw.template) h += '<div class="framework-template">' + esc(fw.template) + '</div>';
+      }
+      return h;
+    }
+    function renderConnectors(conn) {
+      if (!conn || Object.keys(conn).length === 0) return '';
+      var h = '';
+      Object.keys(conn).forEach(function(func) {
+        h += '<div><span class="connector-func">' + esc(func) + '</span>';
+        (conn[func] || []).forEach(function(w) { h += '<span class="connector-word">' + esc(w) + '</span>'; });
+        h += '</div>';
+      });
+      return h;
+    }
+    function renderLogicWords(lw) {
+      if (!lw || Object.keys(lw).length === 0) return '';
+      var h = '';
+      Object.keys(lw).forEach(function(func) {
+        h += '<div><span class="connector-func">' + esc(func) + '</span>';
+        (lw[func] || []).forEach(function(w) { h += '<span class="connector-word">' + esc(w) + '</span>'; });
+        h += '</div>';
+      });
+      return h;
+    }
+    function filterTbl(tblId, mastery, btn) {
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
       btn.classList.add('active');
-      document.querySelectorAll('.vocab-table tr[data-mastery]').forEach(function(tr) {
+      document.querySelectorAll('#' + tblId + ' tr[data-mastery]').forEach(function(tr) {
         tr.style.display = (mastery === 'all' || tr.getAttribute('data-mastery') === mastery) ? '' : 'none';
       });
     }
