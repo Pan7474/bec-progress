@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>词汇与短语库</title>
+<style>
+  :root{
+    --paper:#f5f3ef; --card:#fff; --ink:#1c1c1c; --muted:#6f6f6f; --line:#e2ddd4;
+    --teal:#0f6f63; --teal-soft:#e6f1ee; --amber:#9a6a12; --amber-soft:#f7eddb;
+    --red:#b0392c; --red-soft:#f8e7e4; --green:#2c7a44; --green-soft:#e6f2ea;
+    --blue:#2b6a8f; --blue-soft:#e7eff5; --slate:#5c4a78; --slate-soft:#efeaf4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#d9d4cc;color:var(--ink);padding:20px 0 60px;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .pad{width:744px;max-width:96vw;margin:0 auto;background:var(--paper);border-radius:22px;
+    box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden}
+  .banner{width:744px;max-width:96vw;margin:0 auto 12px;padding:10px 14px;font-size:12.5px;line-height:1.6;
+    background:var(--amber-soft);color:var(--amber);border-radius:12px;display:flex;align-items:center;gap:12px}
+  .banner button{margin-left:auto;font-family:inherit;font-size:12.5px;padding:5px 12px;border-radius:9px;
+    border:1px solid #dcc48d;background:#fff;color:var(--amber);cursor:pointer}
+
+  header{padding:18px 26px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+  h1{margin:0;font-size:19px;letter-spacing:.4px}
+  .sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .maintabs{display:flex;gap:6px}
+  .maintabs button{padding:9px 18px;font-size:14px;border:1px solid var(--line);background:#fff;
+    color:var(--muted);border-radius:11px;cursor:pointer;font-family:inherit}
+  .maintabs button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+  .view{display:none;padding:16px 26px 26px}
+  .view.on{display:block}
+
+  .bar{display:flex;align-items:center;gap:10px}
+  .seg{padding:11px 26px;font-size:15px;border-radius:12px;border:1px solid var(--line);background:#fff;
+    color:var(--muted);cursor:pointer;font-family:inherit}
+  .seg.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal);font-weight:600}
+  .seg small{font-weight:400;opacity:.7;margin-left:5px;font-size:12.5px}
+  .spacer{flex:1}
+  input.search{width:100%;padding:12px 15px;font-size:15.5px;border:1px solid var(--line);
+    border-radius:12px;background:#fff;font-family:inherit;margin-top:10px}
+  .aux{display:flex;align-items:center;gap:14px;margin-top:9px;font-size:12.5px;color:#a2a2a2}
+  .aux b{color:var(--ink);font-weight:600}
+  .aux .lk{background:none;border:none;font-family:inherit;font-size:12.5px;color:#8e8e8e;
+    cursor:pointer;padding:2px 0;text-decoration:underline;text-decoration-color:#d5d5d5}
+  .aux .lk.on{color:var(--teal);text-decoration-color:var(--teal);font-weight:600}
+  .vgrp{display:flex;gap:6px}
+  .vseg{padding:4px 13px;font-size:12.5px;font-family:inherit;cursor:pointer;color:#8e8e8e;
+        background:#fff;border:1px solid var(--line);border-radius:9px}
+  .vseg.on{border-color:var(--teal);background:var(--teal-soft);color:var(--teal);font-weight:600}
+
+  .card{background:var(--card);border-radius:18px;padding:22px 24px 18px;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-top:14px}
+  .cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+  .term{font-size:38px;line-height:1.1;font-weight:700;letter-spacing:-.5px}
+  .term.phr{font-size:33px}
+  .meta{font-size:14.5px;color:var(--muted);margin-top:7px}
+  .badges{display:flex;gap:7px;align-items:center;flex:none}
+  .tag{font-size:12.5px;padding:5px 11px;border-radius:20px;white-space:nowrap;font-weight:600}
+  .tag.wen{background:var(--slate-soft);color:var(--slate)}
+  .tag.kou{background:var(--teal-soft);color:var(--teal)}
+  .tag.zhong{background:#ececec;color:#5c5c5c}
+  .tag.lv-know{background:var(--green-soft);color:var(--green)}
+  .tag.lv-unsure{background:var(--blue-soft);color:var(--blue)}
+  .tag.lv-no{background:var(--red-soft);color:var(--red)}
+  .meaning{margin-top:16px;font-size:20px;line-height:1.45;font-weight:600}
+  .gloss{margin-left:8px;font-size:15px;color:var(--muted);font-weight:400}
+
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px;margin-top:8px}
+  .colhead{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.5px;
+    padding:10px 0 6px;border-bottom:2px solid var(--teal-soft)}
+  .grp{margin-top:12px}
+  .gh{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);letter-spacing:.5px;
+    padding:6px 0;cursor:pointer;user-select:none}
+  .gh:hover{color:var(--teal)}
+  .gh .cv{width:11px;font-size:10px;color:var(--teal)}
+  .gh .more{margin-left:auto;font-size:12px;color:var(--teal);font-weight:600}
+  .gh .req{color:var(--red);font-weight:400;letter-spacing:0}
+  ul.items{list-style:none;margin:0;padding:0}
+  ul.items li{font-size:16px;line-height:1.65;padding:11px 0;border-bottom:1px dashed var(--line)}
+  ul.items li:last-child{border-bottom:none}
+  .en{color:var(--ink)}
+  .zh{color:var(--muted);font-size:14.5px}
+  .prep{color:var(--teal);font-weight:700}
+  a.ref{color:var(--teal);text-decoration:none;border-bottom:1px solid var(--teal);font-weight:600;cursor:pointer}
+  a.ref.miss{color:var(--amber);border-bottom:1px dotted var(--amber);font-weight:400}
+  .ex{background:var(--teal-soft);border-left:4px solid var(--teal);padding:13px 15px;border-radius:0 12px 12px 0}
+  .ex .en{font-size:17px;line-height:1.5;font-weight:600}
+  .ex .zh{display:block;margin-top:5px;font-size:14.5px;color:#4c6a64}
+  .src{margin-top:16px;padding-top:11px;border-top:1px solid var(--line);font-size:12.5px;color:#9a9a9a}
+  .src.todo{color:var(--amber)}
+  .srcv{cursor:pointer;border-bottom:1px dashed #cfcfcf;padding-bottom:1px}
+  .srcv:hover{color:var(--teal);border-bottom-color:var(--teal)}
+
+  .foot{display:flex;align-items:center;gap:9px;margin-top:14px}
+  .lvbtn{flex:1;padding:16px 0;border-radius:14px;font-size:16.5px;font-weight:600;font-family:inherit;
+    cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .lvbtn.k{border-color:#bcdcc6;background:var(--green-soft);color:var(--green)}
+  .lvbtn.u{border-color:#c3d9e6;background:var(--blue-soft);color:var(--blue)}
+  .lvbtn.n{border-color:#e6bdb5;background:var(--red-soft);color:var(--red)}
+  .lvbtn:active{transform:translateY(1px)}
+  .nav{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:12.5px;color:#a2a2a2}
+  .nav .lk{background:none;border:none;font-family:inherit;font-size:12.5px;color:#8e8e8e;cursor:pointer;padding:0;text-decoration:underline;text-decoration-color:#d5d5d5}
+  .nav .pos{margin-left:auto}
+  .hint{font-size:12px;color:#b3b3b3;margin-top:8px;text-align:center}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:9px;margin-top:14px}
+  .lrow{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 15px;cursor:pointer}
+  .lrow:hover{border-color:var(--teal)}
+  .lrow.cur{border-color:var(--teal);background:#f5fafc;box-shadow:0 0 0 3px rgba(43,106,143,.10)}
+  .lrow .top{display:flex;align-items:baseline;gap:8px}
+  .lrow .n{font-size:17px;font-weight:600}
+  .lrow .p{font-size:12px;color:var(--muted)}
+  .lrow .m{font-size:14px;color:#3d3d3d;margin-top:5px;line-height:1.45}
+  .lrow .f{font-size:11.5px;color:#a8a8a8;margin-top:7px;display:flex;gap:10px}
+  .lrow .f .todo{color:var(--amber)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#d8d8d8;flex:none;align-self:center}
+  .dot.know{background:var(--green)} .dot.unsure{background:var(--blue)} .dot.no{background:var(--red)}
+
+  .empty{background:#fff;border-radius:18px;padding:26px 28px;margin-top:14px;font-size:15px;line-height:1.8;color:#3a3a3a}
+  .empty h2{margin:0 0 10px;font-size:17px}
+  .empty code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#efece6;padding:2px 6px;border-radius:5px}
+  .foot-meta{padding:14px 26px 20px;font-size:11.5px;color:#a8a8a8;text-align:center}
+  .card2{background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-top:14px}
+  table.spec{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  table.spec th{text-align:left;background:#fff;border:1px solid var(--line);padding:9px 11px;font-weight:600;font-size:13px;color:var(--muted)}
+  table.spec td{border:1px solid var(--line);padding:9px 11px;vertical-align:top;line-height:1.55}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#efece6;padding:2px 6px;border-radius:5px}
+  h3{font-size:15.5px;margin:24px 0 9px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<div id="banner"></div>
+
+<div class="pad">
+<header>
+  <div>
+    <h1>词汇与短语库</h1>
+    <div class="sub">一份文件写完，随时随地能学</div>
+  </div>
+  <div class="maintabs">
+    <button data-v="learn" class="on">学习区</button>
+    <button data-v="exam">考核区</button>
+  </div>
+</header>
+
+<div class="view on" id="v-learn">
+  <div class="bar">
+    <button class="seg on" data-type="word">单词 <small id="cntWord"></small></button>
+    <button class="seg" data-type="phrase">短语 <small id="cntPhrase"></small></button>
+    <div class="spacer"></div>
+    <div class="aux">
+      <span class="vgrp"><button class="vseg on" data-view="flip">翻卡</button><button class="vseg" data-view="list">列表</button></span>
+      <button class="lk" id="unreadOnly">只看未标</button>
+      <button class="lk" id="foldAll">全部展开</button>
+    </div>
+  </div>
+  <input class="search" id="searchBox" placeholder="搜名称或释义，全量都能搜到">
+  <div class="aux" id="statLine"></div>
+  <div id="flipArea"></div>
+  <div id="listArea" style="display:none"></div>
+</div>
+
+<div class="view" id="v-exam">
+  <div class="card2">
+    <b>未实现。</b>取池规则与显示范围已定，答题流程、出题器、间隔盒子等待学习区跑顺后再设计。
+    界面示意见 <code>样式稿-学习与考核.html</code> 的 <code>#exam</code>。
+  </div>
+  <h3>取池规则（学习区三态如何影响这里）</h3>
+  <table class="spec">
+    <tr><th>学习区自评</th><th>进不进考核池</th><th>起始盒子</th></tr>
+    <tr><td>不认识</td><td>进</td><td>1 天盒，且优先排前</td></tr>
+    <tr><td>不确定</td><td>进</td><td>1 天盒</td></tr>
+    <tr><td>认识</td><td>跳两轮后进</td><td>直接落 4 天盒</td></tr>
+    <tr><td>未标</td><td>不进</td><td>—</td></tr>
+  </table>
+  <div class="hint" style="text-align:left">「认识」不是免考通行证——自评偏高的部分靠后面的答题结果纠正。</div>
+  <h3>答题与复盘的显示范围</h3>
+  <table class="spec">
+    <tr><th>阶段</th><th>卡面露出什么</th><th>为什么</th></tr>
+    <tr><td>答题中</td><td>只露题干需要的那一个信息：中→英 露释义，英→中 露词条，挖空露句子</td><td>多露一个字段等于把答案递过去</td></tr>
+    <tr><td>公布答案后</td><td>完整背面全展开（结构、搭配、替换、例句），并高亮答案出自哪一行</td><td>答案必须在同一张卡背面逐字可见</td></tr>
+  </table>
+  <div class="hint" style="text-align:left">是答题窄、复盘全，不是考核时整卡变窄。</div>
+</div>
+</div>
+
+<div class="foot-meta" id="footMeta"></div>
+
+<script src="lexicon-data.js"></script>
+<script src="lexicon-data.sample.js"></script>
+<script>
+const REAL = (typeof LEXICON_DATA !== 'undefined') ? LEXICON_DATA : [];
+const SAMPLE = (typeof LEXICON_SAMPLE !== 'undefined') ? LEXICON_SAMPLE : [];
+const REAL_META = (typeof LEXICON_DATA_META !== 'undefined') ? LEXICON_DATA_META : {};
+const SAMPLE_META = (typeof LEXICON_SAMPLE_META !== 'undefined') ? LEXICON_SAMPLE_META : {};
+const KEY = 'BEC_LEXICON_V1';
+let STORE_OK = true;
+try { localStorage.setItem(KEY + '.probe', '1'); localStorage.removeItem(KEY + '.probe'); } catch (e) { STORE_OK = false; }
+
+let useSample = REAL.length === 0 && SAMPLE.length > 0;
+let DATA = pick();
+let ST = load();
+let curType='word', curView='flip', curIdx=0, foldOverride=null, unreadOnly=false, srcFilter=null;
+const openState = {};
+const LIST_STEP = 200;
+let listCap = LIST_STEP, listSig = '', pendingLocate = false;
+
+function pick(){ return useSample ? SAMPLE : REAL; }
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); return true; }catch(e){ return false; } }
+function levelOf(n){ return (ST[n] && ST[n].level) || null; }
+
+const LV = {know:{t:'认识',c:'lv-know'}, unsure:{t:'不确定',c:'lv-unsure'}, no:{t:'不认识',c:'lv-no'}};
+const REG = {'书面':{c:'wen',t:'书面'}, '口语':{c:'kou',t:'口语'}, '中性':{c:'zhong',t:'中性'}};
+const NAMES = {};
+function rebuildNames(){ for(const k in NAMES) delete NAMES[k]; DATA.forEach(d=>NAMES[d.name.toLowerCase()]=d); }
+
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function rich(s){ return esc(s).replace(/\*([^*]+)\*/g,'<b class="prep">$1</b>'); }
+
+function itemHTML(it){
+  let en;
+  if(it.ref){
+    const hit = NAMES[it.ref.toLowerCase()];
+    en = '<a class="ref'+(hit?'':' miss')+'" data-ref="'+esc(it.ref)+'" title="'
+      + (hit?'跳到这个条目':'还没建这个条目 · 待回填') + '">' + esc(it.ref) + '</a>';
+  } else en = '<span class="en">' + rich(it.raw) + '</span>';
+  return '<li>' + en + (it.gloss ? '　<span class="zh">' + rich(it.gloss) + '</span>' : '') + '</li>';
+}
+
+function base(d){
+  return {type:d.type, name:d.name, meaning:d.meaning, pos:d.pos, phonetic:d.phonetic,
+          usage:d.usage, register:d.register, source:d.source, structure:d.structure,
+          example:d.example, collocations:d.collocations, replacements:d.replacements,
+          analysis:d.analysis||[], cognates:d.cognates||[]};
+}
+function view(d){
+  const v = base(d);
+  v.level = levelOf(d.name);
+  v.reg = v.register ? (REG[v.register] || {c:'zhong', t:v.register}) : null;
+  return v;
+}
+
+function pool(){
+  if(srcFilter) return DATA.map(view).filter(d=>stripSrc(d.source)===srcFilter);
+  const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  return DATA.map(view)
+    .filter(d=>d.type===curType)
+    .filter(d=>!unreadOnly || !d.level)
+    .filter(d=>!q || d.name.toLowerCase().includes(q) || d.meaning.includes(q)
+                 || String(d.source).toLowerCase().includes(q));
+}
+function stripSrc(s){ return String(s||'').replace(/\s*p\s*\d+$/,''); }
+
+function group(d,key,label,body,n,opts){
+  opts=opts||{};
+  const k=d.name+'|'+key;
+  let open;
+  if(foldOverride!==null) open=foldOverride;
+  else if(k in openState) open=openState[k];
+  else open=!opts.fold;
+  let h='<div class="grp">';
+  h+='<div class="gh"'+(opts.collapsible?' data-k="'+esc(k)+'" data-open="'+(open?1:0)+'"':'')+'>'
+    +(opts.collapsible?'<span class="cv">'+(open?'▾':'▸')+'</span>':'<span class="cv"></span>')
+    +label+(opts.req?'<span class="req">'+opts.req+'</span>':'')
+    +(opts.collapsible&&!open&&opts.count&&n?'<span class="more">'+n+' 行</span>':'')+'</div>';
+  if(open) h+='<div>'+body+'</div>';
+  return h+'</div>';
+}
+
+function cardHTML(d){
+  let h='<div class="card" id="swipeCard">';
+  h+='<div class="cardhead"><div>';
+  h+='<div class="term'+(d.type==='phrase'?' phr':'')+'">'+esc(d.name)+'</div>';
+  if(d.phonetic||d.pos) h+='<div class="meta">'+esc(d.phonetic||'')+(d.phonetic&&d.pos?'　':'')+esc(d.pos||'')+'</div>';
+  h+='</div><div class="badges">';
+  if(d.reg) h+='<span class="tag '+d.reg.c+'">'+esc(d.reg.t)+'</span>';
+  if(d.level) h+='<span class="tag '+LV[d.level].c+'">'+LV[d.level].t+'</span>';
+  h+='</div></div>';
+
+  h+='<div class="meaning">'+esc(d.meaning)+(d.usage?'<span class="gloss">'+esc(d.usage)+'</span>':'')+'</div>';
+  h+='<div class="cols">';
+  h+='<div><div class="colhead">怎么用</div>';
+  if(d.structure) h+=group(d,'st','结构','<div style="font-size:16px;line-height:1.6">'+rich(d.structure)+'</div>',1,{collapsible:true, fold:true});
+  const col=d.collocations||[];
+  const colBody = col.length ? '<ul class="items">'+col.map(itemHTML).join('')+'</ul>'
+                             : '<ul class="items"><li><span class="zh">（还没写搭配）</span></li></ul>';
+  h+=group(d,'col','搭配',colBody,col.length,{collapsible:true, fold:true, count:true});
+  const cog=d.cognates||[];
+  if(cog.length) h+=group(d,'cog','同根词','<ul class="items">'+cog.map(itemHTML).join('')+'</ul>',cog.length,
+          {collapsible:true, fold:true, count:true});
+  h+='</div>';
+  h+='<div><div class="colhead">怎么说</div>';
+  const syn=d.replacements||[];
+  const synBody = syn.length ? '<ul class="items">'+syn.map(itemHTML).join('')+'</ul>'
+                             : '<ul class="items"><li><span class="zh">（还没写替换说法）</span></li></ul>';
+  h+=group(d,'syn','替换',synBody,syn.length,{collapsible:true, fold:true, count:true, req:d.type==='phrase'?'右侧必写：什么时候用它':''});
+  const ana=d.analysis||[];
+  if(ana.length) h+=group(d,'ana','辨析','<ul class="items">'+ana.map(itemHTML).join('')+'</ul>',ana.length,
+          {collapsible:true, fold:true, count:true});
+  if(d.example) h+=group(d,'ex','例句','<div class="ex"><span class="en">'+rich(d.example.en)+'</span><span class="zh">'+esc(d.example.zh)+'</span></div>',2,{collapsible:true, fold:true});
+  h+='</div></div>';
+
+  const ok=d.source && d.source!=='待补';
+  h+='<div class="src '+(ok?'':'todo')+'">📄 '
+    +(ok?'<span class="srcv" data-src="'+esc(d.source)+'">出处：'+esc(d.source)+'</span>　<span style="color:#c8c8c8">点一下看这一课还沉淀了哪些</span>'
+        :'出处：待补　←　没有出处，这条不计入掌握率分母')+'</div>';
+  return h+'</div>';
+}
+
+function footHTML(n){
+  return '<div class="foot">'
+    +'<button class="lvbtn k" data-lv="know">认识</button>'
+    +'<button class="lvbtn u" data-lv="unsure">不确定</button>'
+    +'<button class="lvbtn n" data-lv="no">不认识</button></div>'
+    +'<div class="nav"><button class="lk" id="prevBtn">← 上一张</button>'
+    +'<span>点完自动进下一张</span><span class="pos">第 '+(curIdx+1)+' / '+n+' 张 · 滑动卡面也可切卡</span></div>';
+}
+
+function emptyHTML(){
+  let h='<div class="empty"><h2>元数据.md 里还没有条目</h2>'
+    + '1. 打开 <code>元数据.md</code>，照 <code># 用法</code> 里的模板写条目；<br>'
+    + '2. 跑 <code>python3 scripts/build_lexicon.py</code>（写 <code>lexicon-data.js</code>）；<br>'
+    + '3. 刷新本页。校验不过脚本会列出行号并且不覆盖旧数据。';
+  if(SAMPLE.length) h+='<br><br>想看完整版式：<a class="ref" data-actsample="1">用假数据看效果</a>（'+SAMPLE.length+' 条，进度不写进元数据）';
+  return h+'</div>';
+}
+
+function render(){
+  renderFoot();
+  const sig=[curType,srcFilter,unreadOnly,document.getElementById('searchBox').value].join('|');
+  if(sig!==listSig){ listSig=sig; listCap=LIST_STEP; }
+  document.getElementById('cntWord').textContent='('+DATA.filter(d=>d.type==='word').length+')';
+  document.getElementById('cntPhrase').textContent='('+DATA.filter(d=>d.type==='phrase').length+')';
+  const p=pool(), all=DATA.filter(d=>d.type===curType);
+  if(curIdx>=p.length) curIdx=0;
+  const cnt=k=>all.filter(d=>levelOf(d.name)===k).length;
+  if(srcFilter){
+    document.getElementById('statLine').innerHTML=
+        '📄 出处 <b>'+esc(srcFilter)+'</b> · 共 <b>'+p.length+'</b> 条（跨单词／短语）'
+      + '<button class="lk" id="clrSrc" style="margin-left:12px">清除筛选</button>'
+      + '<span style="margin-left:auto;color:#c3c3c3">课后复习：按课次过一遍</span>';
+    document.getElementById('clrSrc').onclick=()=>{ srcFilter=null; render(); };
+  } else {
+    document.getElementById('statLine').innerHTML=
+        '认识 <b>'+cnt('know')+'</b> · 不确定 <b>'+cnt('unsure')+'</b> · 不认识 <b>'+cnt('no')+'</b> · 未标 <b>'+cnt(null)+'</b>'
+      + (p.length!==all.length?'　·　当前筛出 <b>'+p.length+'</b>':'')
+      + '<span style="margin-left:auto;color:#c3c3c3">全量都在，没有每日队列</span>';
+  }
+
+  if(!DATA.length){
+    document.getElementById('flipArea').style.display='block';
+    document.getElementById('listArea').style.display='none';
+    document.getElementById('flipArea').innerHTML=emptyHTML();
+    const sw=document.querySelector('[data-actsample]');
+    if(sw) sw.onclick=()=>switchData(true);
+    return;
+  }
+
+  if(curView==='flip'){
+    document.getElementById('flipArea').style.display='block';
+    document.getElementById('listArea').style.display='none';
+    document.getElementById('flipArea').innerHTML =
+      (p.length? cardHTML(p[curIdx])+footHTML(p.length) : '<div class="card"><span class="zh">这个筛选下没有条目</span></div>');
+    bindFold(); bindActions(p.length); bindSwipe();
+  } else {
+    document.getElementById('flipArea').style.display='none';
+    document.getElementById('listArea').style.display='block';
+    if(pendingLocate && curIdx>=listCap) listCap=Math.ceil((curIdx+1)/LIST_STEP)*LIST_STEP;
+    document.getElementById('listArea').innerHTML='<div class="grid">'+(p.length?p.slice(0,listCap).map((d,i)=>
+      '<div class="lrow'+(i===curIdx?' cur':'')+'" data-i="'+i+'"><div class="top"><span class="dot '+(d.level||'')+'"></span>'
+      +'<span class="n">'+esc(d.name)+'</span><span class="p">'+esc(d.pos||(d.reg?d.reg.t:'')||'')+'</span></div>'
+      +'<div class="m">'+esc(d.meaning)+(d.usage?'　<span class="zh">'+esc(d.usage)+'</span>':'')+'</div>'
+      +'<div class="f"><span>搭配 '+(d.collocations.length||'—')+'</span><span>替换 '+(d.replacements.length||'—')+'</span>'
+      +(d.source==='待补'||!d.source?'<span class="todo">出处待补</span>':'<span>'+esc(d.source)+'</span>')+'</div></div>').join('')
+      : '<span class="zh">这个筛选下没有条目</span>')+'</div>'
+      + (p.length>listCap ? '<div class="aux" style="margin-top:12px">已列 '+listCap+' / '+p.length
+          + '　<button class="lk" id="moreBtn">再列 '+Math.min(LIST_STEP,p.length-listCap)+' 条</button></div>' : '');
+    const mb=document.getElementById('moreBtn');
+    if(mb) mb.onclick=()=>{ listCap+=LIST_STEP; render(); };
+    document.querySelectorAll('.lrow').forEach(r=>r.onclick=()=>{
+      curIdx=+r.dataset.i; curView='flip'; syncViewBtn(); render();
+    });
+    if(pendingLocate){
+      pendingLocate=false;
+      const row=document.querySelector('.lrow[data-i="'+curIdx+'"]');
+      if(row) row.scrollIntoView({block:'center'});
+    }
+  }
+}
+
+function renderBanner(){
+  const b=document.getElementById('banner');
+  let h='';
+  if(!STORE_OK) h+='<div class="banner">⚠️ 这台设备存不了进度（浏览器禁用了本地存储），点三态只在本页有效，刷新即清。<button id="goReal">知道了</button></div>';
+  else if(useSample && SAMPLE.length) h+='<div class="banner">⚠️ 正在看<b>假数据</b>（'+SAMPLE.length+' 条，来自 示例-假数据.md）。'
+    +'标记只存这台设备的浏览器。<button id="goReal">'+(REAL.length?'切到真实数据':'真实元数据还是空的')+'</button></div>';
+  b.innerHTML=h;
+  const btn=document.getElementById('goReal');
+  if(btn && STORE_OK) btn.onclick=()=>{ if(REAL.length) switchData(false); };
+}
+function switchData(v){ useSample=v; DATA=pick(); rebuildNames(); curIdx=0; srcFilter=null; renderBanner(); render(); }
+
+function bindFold(){
+  document.querySelectorAll('.gh[data-k]').forEach(g=>g.onclick=()=>{
+    const k=g.dataset.k;
+    openState[k] = g.dataset.open !== '1';
+    foldOverride=null;
+    const b=document.getElementById('foldAll'); b.textContent='全部展开'; b.classList.remove('on');
+    render();
+  });
+}
+function mark(lv){
+  const p=pool(); if(!p.length) return;
+  const name=p[curIdx].name;
+  ST[name]=Object.assign({},ST[name],{level:lv,ts:Date.now()});
+  if(!save()) return;                       // 存不下就不自动切卡，卡片留在原地可重标
+  curIdx=(curIdx+1)%p.length;
+  render();
+}
+function bindActions(n){
+  document.querySelectorAll('.lvbtn').forEach(b=>b.onclick=()=>mark(b.dataset.lv));
+  document.getElementById('prevBtn').onclick=()=>{ curIdx=(curIdx-1+n)%n; render(); };
+  document.querySelectorAll('.srcv').forEach(s=>s.onclick=()=>{
+    srcFilter=stripSrc(s.dataset.src); curView='list'; curIdx=0; syncViewBtn(); render();
+  });
+  document.querySelectorAll('a.ref[data-ref]').forEach(a=>a.onclick=(e)=>{
+    e.preventDefault();
+    const hit=NAMES[a.dataset.ref.toLowerCase()]; if(!hit) return;
+    curType=hit.type; srcFilter=null; unreadOnly=false; document.getElementById('unreadOnly').classList.remove('on');
+    document.getElementById('searchBox').value='';
+    document.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x.dataset.type===curType));
+    curType=hit.type; curIdx=pool().findIndex(d=>d.name===hit.name);
+    if(curIdx<0) curIdx=0;
+    curView='flip'; syncViewBtn(); render();
+  });
+}
+function bindSwipe(){
+  const c=document.getElementById('swipeCard'); if(!c) return;
+  let x0=null;
+  c.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; },{passive:true});
+  c.addEventListener('touchend',e=>{
+    if(x0===null) return;
+    const dx=e.changedTouches[0].clientX-x0; x0=null;
+    if(Math.abs(dx)<60) return;
+    const n=pool().length; if(!n) return;
+    curIdx = dx<0 ? (curIdx+1)%n : (curIdx-1+n)%n;
+    render();
+  },{passive:true});
+}
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('v-learn').classList.contains('on')) return;
+  if(e.target.tagName==='INPUT') return;
+  const n=pool().length; if(!n) return;
+  if(e.key==='ArrowRight'){ curIdx=(curIdx+1)%n; render(); }
+  if(e.key==='ArrowLeft'){ curIdx=(curIdx-1+n)%n; render(); }
+  if(e.key==='1') mark('know'); if(e.key==='2') mark('unsure'); if(e.key==='3') mark('no');
+});
+
+document.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.seg').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); curType=b.dataset.type; curIdx=0; foldOverride=null; srcFilter=null; render();
+});
+document.getElementById('searchBox').oninput=()=>{ curIdx=0; srcFilter=null; render(); };
+document.getElementById('unreadOnly').onclick=function(){
+  unreadOnly=!unreadOnly; srcFilter=null; this.classList.toggle('on',unreadOnly); curIdx=0; render();
+};
+document.querySelectorAll('.vseg').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.view;
+  if(v===curView) return;
+  if(v==='list') pendingLocate=true;
+  curView=v; syncViewBtn(); render();
+});
+function syncViewBtn(){
+  document.querySelectorAll('.vseg').forEach(x=>x.classList.toggle('on',x.dataset.view===curView));
+}
+document.getElementById('foldAll').onclick=function(){
+  if(foldOverride===true){ foldOverride=false; this.textContent='全部收起'; this.classList.add('on'); }
+  else { foldOverride=true; this.textContent='全部展开'; this.classList.remove('on'); }
+  render();
+};
+
+function go(v){
+  document.querySelectorAll('.maintabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  ['learn','exam'].forEach(x=>document.getElementById('v-'+x).classList.toggle('on', x===v));
+}
+document.querySelectorAll('.maintabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+rebuildNames();
+renderBanner();
+function renderFoot(){
+  const m = useSample ? SAMPLE_META : REAL_META;
+  const marked = Object.keys(ST).filter(k=>ST[k].level).length;
+  document.getElementById('footMeta').innerHTML =
+      '数据：'+(m.source||'—')+' · 条目 '+(m.entries||0)+' · 源文件 md5 '+(m.md5||'—').slice(0,8)
+    + ' · 本机已标 '+marked+' 条（存浏览器，清缓存归零）';
+}
+render();
+syncViewBtn();
+
+const H=location.hash.replace('#','');
+if(H.includes('sample')){ switchData(true); renderBanner(); }
+if(H.includes('real')){ useSample=false; DATA=pick(); rebuildNames(); curIdx=0; srcFilter=null; renderBanner(); render(); }
+if(H.includes('phrase')){ curType='phrase';
+  document.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x.dataset.type==='phrase')); render(); }
+if(H.includes('word')){ curType='word';
+  document.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x.dataset.type==='word')); render(); }
+if(H.includes('list')){ curView='list'; syncViewBtn(); render(); }
+if(H.includes('src')){ const hit=DATA.find(d=>d.source&&d.source!=='待补');
+  if(hit){ srcFilter=stripSrc(hit.source); curView='list'; syncViewBtn(); render(); } }
+if(H.includes('exam')) go('exam');
+</script>
+</body>
+</html>
