@@ -17,7 +17,7 @@
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;
     -webkit-font-smoothing:antialiased}
   .pad{width:744px;max-width:96vw;margin:0 auto;background:var(--paper);border-radius:22px;
-    box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden}
+    box-shadow:0 20px 60px rgba(0,0,0,.2)}
   .banner{width:744px;max-width:96vw;margin:0 auto 12px;padding:10px 14px;font-size:12.5px;line-height:1.6;
     background:var(--amber-soft);color:var(--amber);border-radius:12px;display:flex;align-items:center;gap:12px}
   .banner button{margin-left:auto;font-family:inherit;font-size:12.5px;padding:5px 12px;border-radius:9px;
@@ -34,6 +34,10 @@
   .view.on{display:block}
 
   .bar{display:flex;align-items:center;gap:10px}
+  /* 页签＋搜索钉顶：iPad 竖屏往下滑列表时不用先滚回顶端换类别或改关键词 */
+  .navsticky{position:sticky;top:0;z-index:6;background:var(--paper);
+    margin:-16px -26px 0;padding:14px 26px 10px}
+  .navsticky.stuck{box-shadow:0 8px 16px -12px rgba(0,0,0,.4)}
   .seg{padding:11px 26px;font-size:15px;border-radius:12px;border:1px solid var(--line);background:#fff;
     color:var(--muted);cursor:pointer;font-family:inherit}
   .seg.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal);font-weight:600}
@@ -147,6 +151,7 @@
 </header>
 
 <div class="view on" id="v-learn">
+  <div class="navsticky" id="navSticky">
   <div class="bar">
     <button class="seg on" data-type="word">单词 <small id="cntWord"></small></button>
     <button class="seg" data-type="phrase">短语 <small id="cntPhrase"></small></button>
@@ -158,6 +163,7 @@
     </div>
   </div>
   <input class="search" id="searchBox" placeholder="搜名称或释义，全量都能搜到">
+  </div>
   <div class="aux" id="statLine"></div>
   <div id="flipArea"></div>
   <div id="listArea" style="display:none"></div>
@@ -500,6 +506,9 @@ function renderFoot(){
 }
 render();
 syncViewBtn();
+
+const navS=document.getElementById('navSticky');
+addEventListener('scroll',()=>navS.classList.toggle('stuck',navS.getBoundingClientRect().top<=1),{passive:true});
 
 const H=location.hash.replace('#','');
 if(H.includes('sample')){ switchData(true); renderBanner(); }
